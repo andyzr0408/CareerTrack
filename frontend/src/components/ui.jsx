@@ -29,6 +29,8 @@ const ICONS = {
   eyeoff: 'M3 3l18 18M10.6 6.2A10 10 0 0 1 12 6c6.5 0 10 6 10 6a17 17 0 0 1-3.2 3.9M6.4 7.6A17 17 0 0 0 2 12s3.5 6 10 6c1.3 0 2.5-.2 3.6-.6',
 };
 
+export const ICON_NAMES = Object.keys(ICONS);
+
 export function Icon({ name, className = 'h-4 w-4', ...rest }) {
   return (
     <svg

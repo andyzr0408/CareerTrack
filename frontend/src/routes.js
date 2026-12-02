@@ -7,6 +7,7 @@ export const ROUTES = {
   professional: '/dashboard',
   company: '/empresa',
   admin: '/admin',
+  components: '/componentes',
 };
 
 /** Pantalla de inicio de cada tipo de usuario después de iniciar sesión. */

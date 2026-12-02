@@ -5,6 +5,7 @@ import Register from './pages/Register';
 import DashboardProfesional from './pages/DashboardProfesional';
 import DashboardCompania from './pages/DashboardCompania';
 import BackofficeAdmin from './pages/BackofficeAdmin';
+import Componentes from './pages/Componentes';
 import { HOME_BY_ROLE, ROUTES } from './routes';
 
 function Loading() {
@@ -43,6 +44,7 @@ export default function App() {
           <Route path={ROUTES.professional} element={<RequireRole role="professional"><DashboardProfesional /></RequireRole>} />
           <Route path={ROUTES.company} element={<RequireRole role="company"><DashboardCompania /></RequireRole>} />
           <Route path={ROUTES.admin} element={<RequireRole role="admin"><BackofficeAdmin /></RequireRole>} />
+          <Route path={ROUTES.components} element={<Componentes />} />
           <Route path="*" element={<Navigate to={ROUTES.login} replace />} />
         </Routes>
       </BrowserRouter>

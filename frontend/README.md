@@ -1,6 +1,6 @@
 # CareerTrack: frontend (React + Vite)
 
-Pantallas de inicio de sesión, registro, panel del profesional, panel de la empresa y administración. Todo el contenido llega de la API de Laravel (`backend/`); no hay datos de ejemplo en el código.
+Pantallas de inicio de sesión, registro, panel del profesional, panel de la empresa y administración. Todo el contenido llega de la API de Laravel (`backend/`). El único dato de ejemplo en el código es el de la galería de componentes (`/componentes`).
 
 ## Puesta en marcha
 1. Deja el backend corriendo: `php artisan serve` dentro de `backend/` (puerto 8000).
@@ -26,3 +26,36 @@ Contrato completo de rutas y respuestas: `docs/api.md` en la raíz del repositor
 
 ## Cuentas de prueba
 Todas con la clave `password`: `profesional@careertrack.test`, `empresa@careertrack.test`, `admin@careertrack.test`.
+
+## Estructura y componentes
+
+Las 5 pantallas (`src/pages`) se arman con piezas pequeñas de `src/components`, que se reutilizan entre ellas:
+
+| Carpeta | Contenido |
+|---|---|
+| `src/pages` | `Login`, `Register`, `DashboardProfesional`, `DashboardCompania`, `BackofficeAdmin` y la galería `Componentes`. |
+| `src/components/ui.jsx` | Piezas básicas: `Button`, `Icon`, `Field`, `Input`, `Select`, `Segmented`, `SkillPicker`, `Pill`, `Avatar`, `Stat`, `EmptyState`, `Modal`, `Toast`, `Skeleton`. |
+| `src/components` | Piezas de más contenido: `AppShell` (barra y navegación de los paneles), `AuthLayout` (marco de Login y Registro), `OfferCard`, `Match` (`MatchMeter`, `SkillTags`), `PieStat`, `PagedList`, `Pagination`. |
+| `src/hooks` | `usePaginated`, `useApi`, `useCountUp`. |
+| `src/lib` y `src/store` | Cliente de la API, formatos y estado global (`AppContext`). |
+
+### Reutilización
+Cada componente se escribe una vez y se usa en varias pantallas. Por ejemplo, `Button` se usa en 9 archivos, `Icon` en 11, `Input` en 5, y `Modal`, `Stat`, `Pill`, `EmptyState` y `PagedList` aparecen en el panel del profesional, el de la empresa y el de administración. Las listas de las tres pantallas comparten `PagedList` y `Pagination`, y los dos paneles con gráficos comparten `PieStat`.
+
+### Galería de componentes
+La ruta `/componentes` muestra cada componente por separado con datos de ejemplo, sus variantes y dónde se usa. No necesita sesión ni backend. Está en la rama `dev-feature/componentes`; para verla: `npm run dev` y abrir `http://localhost:5173/componentes`.
+
+## React Router
+- `src/App.jsx` define las rutas con `react-router-dom` (`BrowserRouter`, `Routes`, `Route`, `Navigate`).
+- `src/routes.js` guarda todas las URLs en la constante `ROUTES` (y `HOME_BY_ROLE`). Si una URL cambia, se cambia solo ahí.
+- `RequireRole` protege cada panel: sin sesión envía al inicio de sesión y, si el rol no corresponde, al panel del propio usuario. `GuestOnly` evita que quien ya inició sesión vea de nuevo el acceso.
+- Cualquier URL desconocida vuelve al inicio de sesión.
+
+| Ruta | Pantalla | Quién entra |
+|---|---|---|
+| `/` | Iniciar sesión | visitante |
+| `/registro` | Registro | visitante |
+| `/dashboard` | Panel del profesional | profesional |
+| `/empresa` | Panel de la empresa | empresa |
+| `/admin` | Administración | administrador |
+| `/componentes` | Galería de componentes | cualquiera |
