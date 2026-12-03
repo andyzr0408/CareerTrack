@@ -1,4 +1,6 @@
+import { AnimatePresence, motion } from 'framer-motion';
 import { Button, CardSkeleton, EmptyState, cx } from './ui';
+import { listVariants } from './motion';
 import Pagination from './Pagination';
 
 /**
@@ -7,6 +9,8 @@ import Pagination from './Pagination';
  */
 export default function PagedList({ query, empty, as: Tag = 'div', className = 'space-y-4', children }) {
   const { items, meta, loading, error, setPage, reload } = query;
+
+  const List = motion[Tag] || motion.div;
 
   if (error && !items.length) {
     return (
@@ -28,9 +32,9 @@ export default function PagedList({ query, empty, as: Tag = 'div', className = '
 
   return (
     <>
-      <Tag className={cx(className, 'stagger transition-opacity', loading && 'opacity-60')} aria-busy={loading}>
-        {items.map(children)}
-      </Tag>
+      <List variants={listVariants} initial="hidden" animate="show" className={cx(className, 'transition-opacity', loading && 'opacity-60')} aria-busy={loading}>
+        <AnimatePresence initial={false}>{items.map(children)}</AnimatePresence>
+      </List>
       <Pagination meta={meta} onPage={setPage} loading={loading} />
     </>
   );

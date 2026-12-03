@@ -1,4 +1,6 @@
+import { motion } from 'framer-motion';
 import { Button, Icon, Pill, APPLICATION_TONE, cx } from './ui';
+import { SOFT, itemProps } from './motion';
 import { MatchMeter, SkillTags } from './Match';
 import { APPLICATION_STATUS } from '../data/constants';
 import { placeLabel, salaryLabel, timeAgo } from '../lib/format';
@@ -7,7 +9,7 @@ import { placeLabel, salaryLabel, timeAgo } from '../lib/format';
 export default function OfferCard({ offer, match, onSave, onApply }) {
   const { saved, application } = offer;
   return (
-    <article className="group rounded-xl border border-line bg-surface p-5 transition-all duration-200 hover:-translate-y-1 hover:border-brand/40 hover:shadow-lg">
+    <motion.article {...itemProps} whileHover={{ y: -4 }} transition={SOFT} className="group rounded-xl border border-line bg-surface p-5 transition-[border-color,box-shadow] duration-200 hover:border-brand/40 hover:shadow-lg">
       <div className="grid gap-4 sm:grid-cols-[1fr_auto]">
         <div className="min-w-0">
           <p className="text-sm text-muted">
@@ -52,6 +54,6 @@ export default function OfferCard({ offer, match, onSave, onApply }) {
           <Button onClick={onApply}>Postularme</Button>
         )}
       </div>
-    </article>
+    </motion.article>
   );
 }

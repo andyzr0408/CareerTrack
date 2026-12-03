@@ -42,6 +42,14 @@ Las 5 pantallas (`src/pages`) se arman con piezas pequeñas de `src/components`,
 ### Reutilización
 Cada componente se escribe una vez y se usa en varias pantallas. Por ejemplo, `Button` se usa en 9 archivos, `Icon` en 11, `Input` en 5, y `Modal`, `Stat`, `Pill`, `EmptyState` y `PagedList` aparecen en el panel del profesional, el de la empresa y el de administración. Las listas de las tres pantallas comparten `PagedList` y `Pagination`, y los dos paneles con gráficos comparten `PieStat`.
 
+### Animaciones
+Todo el movimiento usa `framer-motion` con ajustes compartidos en `src/components/motion.js` (resortes y variantes de lista), para que la app se mueva igual en todas partes. `MotionConfig reducedMotion="user"` (en `App.jsx`) apaga las animaciones si el sistema pide menos movimiento.
+- **Botones:** se elevan al pasar el cursor, se hunden al pulsar y muestran un indicador de carga (`loading`).
+- **Menú y selectores:** el indicador de la opción activa se desliza entre opciones (`NavButton`, `Segmented`).
+- **Ventanas y avisos:** entran y salen con resorte (`Modal`, `Toast`).
+- **Listas:** los elementos entran uno tras otro, se reacomodan y salen encogiéndose (`PagedList` + `itemProps`).
+- **Subida del currículum:** `UploadPill`.
+
 ### Galería de componentes
 La ruta `/componentes` muestra cada componente por separado con datos de ejemplo, sus variantes y dónde se usa. No necesita sesión ni backend. Está en la rama `dev-feature/componentes`; para verla: `npm run dev` y abrir `http://localhost:5173/componentes`.
 

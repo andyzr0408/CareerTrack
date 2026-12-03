@@ -98,7 +98,7 @@ export default function Login() {
           )}
         </Field>
 
-        <Button type="submit" className="w-full py-3" disabled={busy}>
+        <Button type="submit" className="w-full py-3" loading={busy}>
           {busy ? 'Entrando…' : 'Iniciar sesión'}
         </Button>
       </form>

@@ -1,4 +1,6 @@
 import { useNavigate } from 'react-router-dom';
+import { motion } from 'framer-motion';
+import { SPRING } from './motion';
 import { useApp, useTheme } from '../store/AppContext';
 import { ROLE_LABEL } from '../data/constants';
 import { Avatar, Button, Icon, Toast, cx } from './ui';
@@ -51,7 +53,7 @@ export default function AppShell({ nav, section, onSection, children }) {
           <Logo />
           <nav aria-label="Secciones" className="ml-4 hidden gap-1 md:flex">
             {nav.map((item) => (
-              <NavButton key={item.key} item={item} active={section === item.key} onClick={() => onSection(item.key)} />
+              <NavButton key={item.key} group="top" item={item} active={section === item.key} onClick={() => onSection(item.key)} />
             ))}
           </nav>
           <div className="ml-auto flex items-center gap-1 sm:gap-2">
@@ -71,32 +73,33 @@ export default function AppShell({ nav, section, onSection, children }) {
         </div>
         <nav aria-label="Secciones" className="flex gap-1 overflow-x-auto border-t border-line px-3 py-2 md:hidden">
           {nav.map((item) => (
-            <NavButton key={item.key} item={item} active={section === item.key} onClick={() => onSection(item.key)} />
+            <NavButton key={item.key} group="bottom" item={item} active={section === item.key} onClick={() => onSection(item.key)} />
           ))}
         </nav>
       </header>
-      <main id="contenido" key={section} className="mx-auto max-w-6xl animate-rise px-4 py-8 sm:px-6">
+      <motion.main id="contenido" key={section} initial={{ opacity: 0, y: 14 }} animate={{ opacity: 1, y: 0 }} transition={{ type: "spring", stiffness: 260, damping: 28 }} className="mx-auto max-w-6xl px-4 py-8 sm:px-6">
         {children}
-      </main>
+      </motion.main>
       <Toast />
     </div>
   );
 }
 
-function NavButton({ item, active, onClick }) {
+function NavButton({ item, active, onClick, group }) {
   return (
     <button
       type="button"
       onClick={onClick}
       aria-current={active ? 'page' : undefined}
       className={cx(
-        'inline-flex shrink-0 items-center gap-2 rounded-lg px-3 py-1.5 text-sm font-semibold transition-all duration-200 active:scale-95',
-        active ? 'bg-brand-soft text-brand' : 'text-muted hover:bg-sunken hover:text-ink',
+        'relative inline-flex shrink-0 items-center gap-2 rounded-lg px-3 py-1.5 text-sm font-semibold transition-colors active:scale-95',
+        active ? 'text-brand' : 'text-muted hover:bg-sunken hover:text-ink',
       )}
     >
-      {item.label}
+      {active && <motion.span layoutId={`nav-${group}`} transition={SPRING} className="absolute inset-0 rounded-lg bg-brand-soft" />}
+      <span className="relative">{item.label}</span>
       {item.count !== undefined && (
-        <span className={cx('rounded-full px-1.5 text-xs', active ? 'bg-brand/15' : 'bg-sunken')}>{item.count}</span>
+        <span className={cx('relative rounded-full px-1.5 text-xs', active ? 'bg-brand/15' : 'bg-sunken')}>{item.count}</span>
       )}
     </button>
   );

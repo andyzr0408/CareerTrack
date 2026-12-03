@@ -1,3 +1,4 @@
+import { motion } from 'framer-motion';
 import { useState } from 'react';
 import { Logo, ThemeToggle } from './AppShell';
 import { Icon, cx } from './ui';
@@ -75,7 +76,7 @@ export default function AuthLayout({ children }) {
           <Logo />
           <ThemeToggle />
         </div>
-        <div className="mx-auto flex w-full max-w-md flex-1 flex-col justify-center py-10">{children}</div>
+        <motion.div initial={{ opacity: 0, y: 16 }} animate={{ opacity: 1, y: 0 }} transition={{ type: "spring", stiffness: 260, damping: 28 }} className="mx-auto flex w-full max-w-md flex-1 flex-col justify-center py-10">{children}</motion.div>
       </div>
       <aside aria-label="Cómo funciona la compatibilidad" className="hidden bg-[#0E1A3F] p-12 lg:flex lg:items-center lg:justify-center">
         <MatchDemo />

@@ -1,6 +1,8 @@
 import { useCallback, useEffect, useState } from 'react';
 import AppShell from '../components/AppShell';
 import PagedList from '../components/PagedList';
+import { itemProps } from '../components/motion';
+import { motion } from 'framer-motion';
 import { Button, EmptyState, Field, Icon, Input, Pill, Segmented, Select, Stat, MODERATION_TONE } from '../components/ui';
 import { useApp } from '../store/AppContext';
 import { usePaginated, useDebounced } from '../hooks/usePaginated';
@@ -100,7 +102,7 @@ function OffersPanel({ stats, onChanged }) {
         }
       >
         {(offer) => (
-          <li key={offer.id} className="flex flex-col gap-3 p-4 sm:flex-row sm:items-center sm:justify-between">
+          <motion.li {...itemProps} key={offer.id} className="flex flex-col gap-3 p-4 sm:flex-row sm:items-center sm:justify-between">
             <div className="min-w-0">
               <div className="flex flex-wrap items-center gap-2">
                 <p className="font-bold">{offer.title}</p>
@@ -125,7 +127,7 @@ function OffersPanel({ stats, onChanged }) {
                 </Button>
               )}
             </div>
-          </li>
+          </motion.li>
         )}
       </PagedList>
     </div>
@@ -181,7 +183,7 @@ function UsersPanel() {
           const isSelf = user.id === state.session.id;
           const active = user.status === 'active';
           return (
-            <li key={user.id} className="flex flex-col gap-3 p-4 sm:flex-row sm:items-center sm:justify-between">
+            <motion.li {...itemProps} key={user.id} className="flex flex-col gap-3 p-4 sm:flex-row sm:items-center sm:justify-between">
               <div className="min-w-0">
                 <p className="break-all font-semibold">{user.email}</p>
                 <p className="text-sm text-muted">{ROLE_LABEL[user.role]}</p>
@@ -199,7 +201,7 @@ function UsersPanel() {
                   {active ? 'Desactivar' : 'Activar'}
                 </Button>
               </div>
-            </li>
+            </motion.li>
           );
         }}
       </PagedList>

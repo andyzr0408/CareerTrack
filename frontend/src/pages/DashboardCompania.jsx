@@ -1,6 +1,8 @@
 import { useCallback, useEffect, useState } from 'react';
 import AppShell from '../components/AppShell';
 import PagedList from '../components/PagedList';
+import { itemProps } from '../components/motion';
+import { motion } from 'framer-motion';
 import PieStat, { slicesFrom } from '../components/PieStat';
 import { MatchMeter, SkillTags } from '../components/Match';
 import {
@@ -82,7 +84,7 @@ export default function DashboardCompania() {
     const fresh = offer.pending_applications_count ?? 0;
     const blocked = offer.moderation_status === 'blocked';
     return (
-      <li key={offer.id} className="rounded-xl border border-line bg-surface p-5">
+      <motion.li {...itemProps} key={offer.id} className="rounded-xl border border-line bg-surface p-5">
         <div className="flex flex-col gap-4 md:flex-row md:items-center md:justify-between">
           <div className="min-w-0">
             <div className="flex flex-wrap items-center gap-2">
@@ -130,7 +132,7 @@ export default function DashboardCompania() {
             </div>
           </div>
         </div>
-      </li>
+      </motion.li>
     );
   };
 
@@ -275,7 +277,7 @@ function PublishDialog({ open, skills, onClose, onSubmit }) {
           <Button variant="secondary" onClick={onClose}>
             Cancelar
           </Button>
-          <Button type="submit" form="publish-form" disabled={busy}>
+          <Button type="submit" form="publish-form" loading={busy}>
             {busy ? 'Enviando…' : 'Enviar a revisión'}
           </Button>
         </>
@@ -335,7 +337,7 @@ function CandidatesDialog({ offer, onClose, onChanged }) {
             const person = application.professional;
             const match = matchOffer(offer, person.skills || []);
             return (
-              <li key={application.id} className="rounded-xl border border-line p-4">
+              <motion.li {...itemProps} key={application.id} className="rounded-xl border border-line p-4">
                 <div className="flex items-start gap-3">
                   <Avatar name={person.full_name} />
                   <div className="min-w-0 flex-1">
@@ -374,7 +376,7 @@ function CandidatesDialog({ offer, onClose, onChanged }) {
                     </Select>
                   </div>
                 </div>
-              </li>
+              </motion.li>
             );
           }}
         </PagedList>

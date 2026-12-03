@@ -1,3 +1,4 @@
+import { MotionConfig } from 'framer-motion';
 import { BrowserRouter, Navigate, Route, Routes } from 'react-router-dom';
 import { AppProvider, useApp } from './store/AppContext';
 import Login from './pages/Login';
@@ -36,6 +37,7 @@ function GuestOnly({ children }) {
 
 export default function App() {
   return (
+    <MotionConfig reducedMotion="user">
     <AppProvider>
       <BrowserRouter>
         <Routes>
@@ -49,5 +51,6 @@ export default function App() {
         </Routes>
       </BrowserRouter>
     </AppProvider>
+    </MotionConfig>
   );
 }

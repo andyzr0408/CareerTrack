@@ -2,6 +2,8 @@ import { useState } from 'react';
 import AppShell from '../components/AppShell';
 import OfferCard from '../components/OfferCard';
 import PagedList from '../components/PagedList';
+import { itemProps } from '../components/motion';
+import { motion } from 'framer-motion';
 import PieStat, { slicesFrom } from '../components/PieStat';
 import UploadPill from '../components/UploadPill';
 import { SkillTags } from '../components/Match';
@@ -323,7 +325,7 @@ function ApplicationRow({ application }) {
   const reached = STEP_REACHED[application.status];
   const decisionTone = application.status === 'accepted' ? 'bg-ok' : application.status === 'rejected' ? 'bg-bad' : 'bg-brand';
   return (
-    <article className="rounded-xl border border-line bg-surface p-5">
+    <motion.article {...itemProps} className="rounded-xl border border-line bg-surface p-5">
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div>
           <p className="text-sm text-muted">
@@ -342,7 +344,7 @@ function ApplicationRow({ application }) {
           </li>
         ))}
       </ol>
-    </article>
+    </motion.article>
   );
 }
 
@@ -357,7 +359,7 @@ function ApplyDialog({ offer, match, hasCv, busy, onClose, onConfirm, onUploadCv
           <Button variant="secondary" onClick={onClose}>
             Cancelar
           </Button>
-          {hasCv ? <Button onClick={onConfirm} disabled={busy}>{busy ? 'Enviando…' : 'Postularme'}</Button> : <Button onClick={onUploadCv}>Subir currículum</Button>}
+          {hasCv ? <Button onClick={onConfirm} loading={busy}>{busy ? 'Enviando…' : 'Postularme'}</Button> : <Button onClick={onUploadCv}>Subir currículum</Button>}
         </>
       }
     >
@@ -401,7 +403,7 @@ function SkillsDialog({ open, all, value, onClose, onSave }) {
           <Button variant="secondary" onClick={onClose}>
             Cancelar
           </Button>
-          <Button onClick={save} disabled={busy}>{busy ? 'Guardando…' : 'Guardar skills'}</Button>
+          <Button onClick={save} loading={busy}>{busy ? 'Guardando…' : 'Guardar skills'}</Button>
         </>
       }
     >

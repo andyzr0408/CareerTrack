@@ -134,7 +134,7 @@ export default function Register() {
           )}
         </div>
 
-        <Button type="submit" className="w-full py-3" disabled={busy}>
+        <Button type="submit" className="w-full py-3" loading={busy}>
           {busy ? 'Creando cuenta…' : 'Crear cuenta'}
         </Button>
       </form>

@@ -1,4 +1,6 @@
+import { motion } from 'framer-motion';
 import { cx, Icon } from './ui';
+import { SOFT } from './motion';
 
 /** Porcentaje de compatibilidad entre las skills del perfil y las de la oferta. */
 export function MatchMeter({ pct, className }) {
@@ -11,7 +13,7 @@ export function MatchMeter({ pct, className }) {
         <span className="text-xs text-muted">compatible</span>
       </div>
       <div className="mt-1.5 h-1.5 overflow-hidden rounded-full bg-sunken">
-        <div className={cx('h-full animate-grow rounded-full transition-all duration-500', tone)} style={{ width: `${pct}%` }} />
+        <motion.div className={cx('h-full rounded-full', tone)} initial={{ width: 0 }} animate={{ width: `${pct}%` }} transition={SOFT} />
       </div>
     </div>
   );

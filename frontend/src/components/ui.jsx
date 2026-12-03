@@ -1,5 +1,7 @@
 import { useEffect, useId, useRef } from 'react';
 import { createPortal } from 'react-dom';
+import { AnimatePresence, motion } from 'framer-motion';
+import { SOFT, SPRING } from './motion';
 import { useApp } from '../store/AppContext';
 import { initials } from '../lib/format';
 import useCountUp from '../hooks/useCountUp';
@@ -58,18 +60,38 @@ const BUTTON_VARIANTS = {
   ok: 'bg-ok-soft text-ok hover:bg-ok/20',
 };
 
-export function Button({ variant = 'primary', size = 'md', className, type = 'button', ...props }) {
+export function Button({ variant = 'primary', size = 'md', loading = false, className, type = 'button', disabled, children, ...props }) {
+  const off = disabled || loading;
   return (
-    <button
+    <motion.button
       type={type}
+      disabled={off}
+      whileHover={off ? undefined : { y: -2 }}
+      whileTap={off ? undefined : { scale: 0.95 }}
+      transition={SPRING}
       className={cx(
-        'inline-flex items-center justify-center gap-2 rounded-lg font-semibold transition-all duration-150 enabled:hover:-translate-y-0.5 enabled:hover:shadow-md enabled:active:translate-y-0 enabled:active:scale-95 disabled:cursor-not-allowed',
+        'inline-flex items-center justify-center gap-2 rounded-lg font-semibold transition-[background-color,box-shadow,color] duration-150 enabled:hover:shadow-md disabled:cursor-not-allowed',
         size === 'sm' ? 'px-3 py-1.5 text-sm' : 'px-4 py-2.5 text-sm',
         BUTTON_VARIANTS[variant],
         className,
       )}
       {...props}
-    />
+    >
+      <AnimatePresence initial={false}>
+        {loading && (
+          <motion.span
+            key="spinner"
+            aria-hidden="true"
+            initial={{ width: 0, opacity: 0 }}
+            animate={{ width: 16, opacity: 1, rotate: 360 }}
+            exit={{ width: 0, opacity: 0 }}
+            transition={{ width: SPRING, opacity: { duration: 0.15 }, rotate: { repeat: Infinity, duration: 0.7, ease: 'linear' } }}
+            className="inline-block h-4 shrink-0 rounded-full border-2 border-current border-t-transparent"
+          />
+        )}
+      </AnimatePresence>
+      {children}
+    </motion.button>
   );
 }
 
@@ -113,6 +135,7 @@ export function Select({ className, children, ...props }) {
 
 /** Selector de una opción entre pocas (roles, modalidad). */
 export function Segmented({ label, options, value, onChange, className = 'w-full' }) {
+  const group = useId();
   return (
     <div role="radiogroup" aria-label={label} className={cx('inline-flex rounded-lg bg-sunken p-1', className)}>
       {options.map((o) => {
@@ -125,11 +148,12 @@ export function Segmented({ label, options, value, onChange, className = 'w-full
             aria-checked={active}
             onClick={() => onChange(o.value)}
             className={cx(
-              'flex-1 rounded-md px-3 py-1.5 text-sm font-semibold transition-all duration-200 active:scale-95',
-              active ? 'bg-surface text-ink shadow-sm' : 'text-muted hover:text-ink',
+              'relative flex-1 rounded-md px-3 py-1.5 text-sm font-semibold transition-colors active:scale-95',
+              active ? 'text-ink' : 'text-muted hover:text-ink',
             )}
           >
-            {o.label}
+            {active && <motion.span layoutId={group} transition={SPRING} className="absolute inset-0 rounded-md bg-surface shadow-sm" />}
+            <span className="relative">{o.label}</span>
           </button>
         );
       })}
@@ -255,33 +279,44 @@ export function Modal({ open, title, onClose, children, footer, wide }) {
     };
   }, [open, onClose]);
 
-  if (!open) return null;
   // Se dibuja en <body> para que ningún contenedor con animación o transform lo desplace.
   return createPortal(
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-4">
-      <div className="absolute inset-0 animate-fade bg-ink/50" onClick={onClose} aria-hidden="true" />
-      <div
-        ref={panel}
-        role="dialog"
-        aria-modal="true"
-        aria-labelledby={titleId}
-        className={cx(
-          'relative flex max-h-[90vh] w-full animate-pop flex-col rounded-2xl bg-surface shadow-2xl',
-          wide ? 'sm:max-w-2xl' : 'sm:max-w-md',
-        )}
-      >
-        <div className="flex items-center justify-between gap-4 border-b border-line px-5 py-4">
-          <h2 id={titleId} className="text-lg font-bold">
-            {title}
-          </h2>
-          <button type="button" onClick={onClose} aria-label="Cerrar" className="rounded-lg p-1.5 text-muted hover:bg-sunken hover:text-ink">
-            <Icon name="x" className="h-5 w-5" />
-          </button>
+    <AnimatePresence>
+      {open && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center p-4">
+          <motion.div
+            className="absolute inset-0 bg-ink/50"
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            exit={{ opacity: 0 }}
+            transition={{ duration: 0.18 }}
+            onClick={onClose}
+            aria-hidden="true"
+          />
+          <motion.div
+            ref={panel}
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby={titleId}
+            initial={{ opacity: 0, y: 28, scale: 0.95 }}
+            animate={{ opacity: 1, y: 0, scale: 1, transition: SOFT }}
+            exit={{ opacity: 0, y: 16, scale: 0.97, transition: { duration: 0.15 } }}
+            className={cx('relative flex max-h-[90vh] w-full flex-col rounded-2xl bg-surface shadow-2xl', wide ? 'sm:max-w-2xl' : 'sm:max-w-md')}
+          >
+            <div className="flex items-center justify-between gap-4 border-b border-line px-5 py-4">
+              <h2 id={titleId} className="text-lg font-bold">
+                {title}
+              </h2>
+              <button type="button" onClick={onClose} aria-label="Cerrar" className="rounded-lg p-1.5 text-muted transition-colors hover:bg-sunken hover:text-ink active:scale-90">
+                <Icon name="x" className="h-5 w-5" />
+              </button>
+            </div>
+            <div className="overflow-y-auto px-5 py-5">{children}</div>
+            {footer && <div className="flex flex-col-reverse gap-2 border-t border-line px-5 py-4 sm:flex-row sm:justify-end">{footer}</div>}
+          </motion.div>
         </div>
-        <div className="overflow-y-auto px-5 py-5">{children}</div>
-        {footer && <div className="flex flex-col-reverse gap-2 border-t border-line px-5 py-4 sm:flex-row sm:justify-end">{footer}</div>}
-      </div>
-    </div>,
+      )}
+    </AnimatePresence>,
     document.body,
   );
 }
@@ -299,20 +334,26 @@ export function Toast() {
 
   return (
     <div aria-live="polite" role="status" className="pointer-events-none fixed inset-x-0 bottom-4 z-[60] flex justify-center px-4">
-      {toast && (
-        <div
-          key={toast.id}
-          className={cx(
-            'pointer-events-auto flex max-w-md animate-toast-in items-center gap-3 rounded-xl px-4 py-3 text-sm font-medium shadow-lg',
-            toast.tone === 'bad' ? 'bg-bad text-canvas' : 'bg-ink text-canvas',
-          )}
-        >
-          <span>{toast.message}</span>
-          <button type="button" onClick={() => dispatch({ type: 'toast/clear' })} aria-label="Cerrar aviso" className="opacity-70 hover:opacity-100">
-            <Icon name="x" className="h-4 w-4" />
-          </button>
-        </div>
-      )}
+      <AnimatePresence mode="popLayout">
+        {toast && (
+          <motion.div
+            key={toast.id}
+            initial={{ opacity: 0, y: 24, scale: 0.94 }}
+            animate={{ opacity: 1, y: 0, scale: 1 }}
+            exit={{ opacity: 0, y: 12, scale: 0.97, transition: { duration: 0.15 } }}
+            transition={SPRING}
+            className={cx(
+              'pointer-events-auto flex max-w-md items-center gap-3 rounded-xl px-4 py-3 text-sm font-medium shadow-lg',
+              toast.tone === 'bad' ? 'bg-bad text-canvas' : 'bg-ink text-canvas',
+            )}
+          >
+            <span>{toast.message}</span>
+            <button type="button" onClick={() => dispatch({ type: 'toast/clear' })} aria-label="Cerrar aviso" className="opacity-70 transition-opacity hover:opacity-100">
+              <Icon name="x" className="h-4 w-4" />
+            </button>
+          </motion.div>
+        )}
+      </AnimatePresence>
     </div>
   );
 }
