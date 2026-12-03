@@ -35,7 +35,7 @@ Las 5 pantallas (`src/pages`) se arman con piezas pequeñas de `src/components`,
 |---|---|
 | `src/pages` | `Login`, `Register`, `DashboardProfesional`, `DashboardCompania`, `BackofficeAdmin` y la galería `Componentes`. |
 | `src/components/ui.jsx` | Piezas básicas: `Button`, `Icon`, `Field`, `Input`, `Select`, `Segmented`, `SkillPicker`, `Pill`, `Avatar`, `Stat`, `EmptyState`, `Modal`, `Toast`, `Skeleton`. |
-| `src/components` | Piezas de más contenido: `AppShell` (barra y navegación de los paneles), `AuthLayout` (marco de Login y Registro), `OfferCard`, `Match` (`MatchMeter`, `SkillTags`), `PieStat`, `PagedList`, `Pagination`. |
+| `src/components` | Piezas de más contenido: `UploadPill` (subida de archivos con animación, `framer-motion`), `AppShell` (barra y navegación de los paneles), `AuthLayout` (marco de Login y Registro), `OfferCard`, `Match` (`MatchMeter`, `SkillTags`), `PieStat`, `PagedList`, `Pagination`. |
 | `src/hooks` | `usePaginated`, `useApi`, `useCountUp`. |
 | `src/lib` y `src/store` | Cliente de la API, formatos y estado global (`AppContext`). |
 

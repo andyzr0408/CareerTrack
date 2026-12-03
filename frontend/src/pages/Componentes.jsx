@@ -5,6 +5,7 @@ import { MatchMeter, SkillTags } from '../components/Match';
 import OfferCard from '../components/OfferCard';
 import Pagination from '../components/Pagination';
 import PieStat, { slicesFrom } from '../components/PieStat';
+import UploadPill from '../components/UploadPill';
 import {
   APPLICATION_TONE,
   Avatar,
@@ -67,6 +68,7 @@ export default function Componentes() {
   const [modalOpen, setModalOpen] = useState(false);
   const [saved, setSaved] = useState(false);
   const [page, setPage] = useState(2);
+  const [uploadRound, setUploadRound] = useState(0);
 
   const have = OFFER_SKILLS.filter((s) => MY_SKILLS.includes(s));
   const missing = OFFER_SKILLS.filter((s) => !MY_SKILLS.includes(s));
@@ -222,6 +224,33 @@ export default function Componentes() {
               <CardSkeleton />
             </div>
           </div>
+        </Section>
+
+        <Section title="UploadPill" used="ventana «Actualizar currículum» del profesional (framer-motion)">
+          <UploadPill
+            key={uploadRound}
+            accept="application/pdf"
+            validate={(f) => (f.type === 'application/pdf' ? '' : 'El archivo debe ser un PDF.')}
+            onUpload={(file, onProgress) =>
+              new Promise((resolve) => {
+                let sent = 0;
+                const timer = setInterval(() => {
+                  sent = Math.min(sent + 0.1, 1);
+                  onProgress(sent);
+                  if (sent === 1) {
+                    clearInterval(timer);
+                    resolve();
+                  }
+                }, 150);
+              })
+            }
+            onDone={() => actions.toast('Subida de ejemplo terminada (no se envió a ningún servidor).')}
+            idleLabel="Suelta tu PDF aquí o elígelo"
+            hint="Ejemplo con envío simulado. En la app envía el currículum de verdad."
+          />
+          <Button variant="secondary" size="sm" className="mt-3" onClick={() => setUploadRound((n) => n + 1)}>
+            Reiniciar ejemplo
+          </Button>
         </Section>
 
         <Section title="Modal y Toast" used="editar skills, subir CV, publicar oferta, avisos de éxito y error">

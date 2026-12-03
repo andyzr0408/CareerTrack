@@ -71,7 +71,34 @@ async function request(method, path, { params, body, signal, silent401 = false }
   return data;
 }
 
+/** Envío con progreso real (fetch no informa el avance de subida). `onProgress` recibe un valor de 0 a 1. */
+function upload(path, body, { onProgress } = {}) {
+  return new Promise((resolve, reject) => {
+    const xhr = new XMLHttpRequest();
+    xhr.open('POST', buildUrl(path));
+    xhr.withCredentials = true;
+    xhr.setRequestHeader('Accept', 'application/json');
+    xhr.upload.onprogress = (event) => {
+      if (event.lengthComputable) onProgress?.(event.loaded / event.total);
+    };
+    xhr.onload = () => {
+      let data = null;
+      try {
+        data = JSON.parse(xhr.responseText);
+      } catch {
+        data = null;
+      }
+      if (xhr.status >= 200 && xhr.status < 300) return resolve(data);
+      if (xhr.status === 401) onUnauthorized();
+      return reject(new ApiError(xhr.status, data?.message || 'Ocurrió un error inesperado.', data?.errors || {}));
+    };
+    xhr.onerror = () => reject(new ApiError(0, 'No se pudo conectar con el servidor. Revisa que el backend esté encendido.'));
+    xhr.send(body);
+  });
+}
+
 export const api = {
+  upload,
   get: (path, params, options) => request('GET', path, { params, ...options }),
   post: (path, body, options) => request('POST', path, { body, ...options }),
   put: (path, body, options) => request('PUT', path, { body, ...options }),

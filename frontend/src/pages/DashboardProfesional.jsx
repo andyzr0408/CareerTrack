@@ -3,6 +3,7 @@ import AppShell from '../components/AppShell';
 import OfferCard from '../components/OfferCard';
 import PagedList from '../components/PagedList';
 import PieStat, { slicesFrom } from '../components/PieStat';
+import UploadPill from '../components/UploadPill';
 import { SkillTags } from '../components/Match';
 import { Button, EmptyState, Icon, Input, Modal, Pill, Segmented, Select, SkillPicker, Stat, APPLICATION_TONE, cx } from '../components/ui';
 import { useApp } from '../store/AppContext';
@@ -108,11 +109,14 @@ export default function DashboardProfesional() {
     }
   };
 
-  const saveCv = async (file) => {
+  const saveCv = async (file, onProgress) => {
     const body = new FormData();
     body.append('cv', file);
-    const { data } = await api.post('/profile/cv', body);
+    const { data } = await api.upload('/profile/cv', body, { onProgress });
     actions.setProfessional(data);
+  };
+
+  const cvSaved = () => {
     actions.toast('Currículum actualizado');
     setCvOpen(false);
   };
@@ -287,7 +291,7 @@ export default function DashboardProfesional() {
         }}
       />
       <SkillsDialog key={skillsOpen ? 'open' : 'closed'} open={skillsOpen} all={catalog} value={mySkills} onClose={() => setSkillsOpen(false)} onSave={saveSkills} />
-      <CvDialog key={cvOpen ? 'cv-open' : 'cv-closed'} open={cvOpen} onClose={() => setCvOpen(false)} onSave={saveCv} />
+      <CvDialog key={cvOpen ? 'cv-open' : 'cv-closed'} open={cvOpen} onClose={() => setCvOpen(false)} onSave={saveCv} onSaved={cvSaved} />
     </AppShell>
   );
 }
@@ -407,29 +411,11 @@ function SkillsDialog({ open, all, value, onClose, onSave }) {
   );
 }
 
-function CvDialog({ open, onClose, onSave }) {
-  const [file, setFile] = useState(null);
-  const [error, setError] = useState('');
-  const [over, setOver] = useState(false);
-  const [busy, setBusy] = useState(false);
-
-  const pick = (f) => {
-    if (!f) return;
-    if (f.type !== 'application/pdf') return setError('El archivo debe ser un PDF.');
-    if (f.size > MAX_CV_BYTES) return setError('El PDF pesa más de 5 MB. Súbelo comprimido.');
-    setError('');
-    setFile(f);
-  };
-
-  const save = async () => {
-    if (!file) return setError('Elige un archivo PDF para continuar.');
-    setBusy(true);
-    try {
-      await onSave(file);
-    } catch (e) {
-      setError(e.first?.('cv') || e.message);
-      setBusy(false);
-    }
+function CvDialog({ open, onClose, onSave, onSaved }) {
+  const validate = (f) => {
+    if (f.type !== 'application/pdf') return 'El archivo debe ser un PDF.';
+    if (f.size > MAX_CV_BYTES) return 'El PDF pesa más de 5 MB. Súbelo comprimido.';
+    return '';
   };
 
   return (
@@ -438,41 +424,20 @@ function CvDialog({ open, onClose, onSave }) {
       title="Actualizar currículum"
       onClose={onClose}
       footer={
-        <>
-          <Button variant="secondary" onClick={onClose}>
-            Cancelar
-          </Button>
-          <Button onClick={save} disabled={busy}>{busy ? 'Subiendo…' : 'Guardar currículum'}</Button>
-        </>
+        <Button variant="secondary" onClick={onClose}>
+          Cerrar
+        </Button>
       }
     >
       <p className="mb-4 text-sm text-muted">Las empresas a las que ya te postulaste verán la versión nueva.</p>
-      <label
-        onDragOver={(e) => {
-          e.preventDefault();
-          setOver(true);
-        }}
-        onDragLeave={() => setOver(false)}
-        onDrop={(e) => {
-          e.preventDefault();
-          setOver(false);
-          pick(e.dataTransfer.files[0]);
-        }}
-        className={cx(
-          'flex cursor-pointer flex-col items-center gap-2 rounded-xl border-2 border-dashed px-6 py-8 text-center transition-colors focus-within:outline focus-within:outline-2 focus-within:outline-brand',
-          over ? 'border-brand bg-brand-soft' : 'border-line hover:border-brand/60',
-        )}
-      >
-        <Icon name="upload" className="h-6 w-6 text-brand" />
-        <span className="text-sm font-semibold">{file ? file.name : 'Elige un PDF o arrástralo aquí'}</span>
-        <span className="text-xs text-muted">Máximo 5 MB</span>
-        <input type="file" accept="application/pdf" className="sr-only" onChange={(e) => pick(e.target.files[0])} />
-      </label>
-      {error && (
-        <p role="alert" className="mt-3 text-sm text-bad">
-          {error}
-        </p>
-      )}
+      <UploadPill
+        accept="application/pdf"
+        validate={validate}
+        onUpload={onSave}
+        onDone={onSaved}
+        idleLabel="Suelta tu PDF aquí o elígelo"
+        hint="Solo PDF, máximo 5 MB. Se sube al elegirlo."
+      />
     </Modal>
   );
 }
